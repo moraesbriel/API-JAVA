@@ -44,7 +44,17 @@ public class BasicSecurityConfig {
 	
 	@Bean
 	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-		http.cors(cors -> {}).csrf(csrf -> csrf.disable()).sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.POST, "/usuario/logar", "/usuario/cadastrar").permitAll().requestMatchers(HttpMethod.GET, "/tema", "/tema/{id}", "/tema/descricao/{descricao}").permitAll().requestMatchers(HttpMethod.GET, "/postagem", "/postagem/{id}", "/postagem/titulo/{titulo}").permitAll().anyRequest().authenticated()).httpBasic(basic -> {});
+		http.cors(cors -> {})
+			.csrf(csrf -> csrf.disable())
+			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+			.authorizeHttpRequests(auth -> auth
+			.requestMatchers
+			(HttpMethod.POST, "/usuario/logar", "/usuario/cadastrar").permitAll()
+			.requestMatchers
+			(HttpMethod.GET, "/tema", "/tema/{id}", "/tema/descricao/{descricao}").permitAll()
+			.requestMatchers
+			(HttpMethod.GET, "/postagem", "/postagem/{id}", "/postagem/titulo/{titulo}").permitAll()
+			.anyRequest().authenticated()).httpBasic(basic -> {});
 		return http.build();
 	}
 }
