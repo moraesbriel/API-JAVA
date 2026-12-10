@@ -20,7 +20,7 @@ import SENAI.Ipiranga.com.blogPessoal.Model.Tema;
 import SENAI.Ipiranga.com.blogPessoal.Repository.TemaRepository;
 
 @RestController
-@CrossOrigin(origins = "*", allowedHeaders = "*")
+@CrossOrigin(origins = "*", allowedHeaders="*")
 @RequestMapping("/tema")
 public class TemaController {
 	
@@ -28,32 +28,35 @@ public class TemaController {
 	private TemaRepository repository;
 	
 	@GetMapping
-	public ResponseEntity<List<Tema>> getAll() {
+	public ResponseEntity<List<Tema>> getAll(){
 		return ResponseEntity.ok(repository.findAll());
 	}
-	
+
 	@GetMapping("/descricao/{descricao}")
-	public ResponseEntity<List<Tema>> getAllByDescricaoContainingIgnoreCase(@PathVariable String descricao) {
-		return ResponseEntity.ok(repository.findByDescricaoContainingIgnoreCase(descricao));
+	public ResponseEntity<List<Tema>> getAllByDescricaoContainingIgnoreCase(
+			@PathVariable String descricao){
+		return ResponseEntity.ok(repository.
+				findByDescricaoContainingIgnoreCase(descricao));
 	}
 	
 	@GetMapping("/{id}")
-	public ResponseEntity<Optional<Tema>> getById(@PathVariable long id) {
+	public ResponseEntity<Optional<Tema>> getById(@PathVariable Long id){
 		return ResponseEntity.ok(repository.findById(id));
 	}
 	
 	@PostMapping
-	public ResponseEntity<Tema> post(@RequestBody Tema tema) {
-		return ResponseEntity.status(HttpStatus.CREATED).body(repository.save(tema));
+	public ResponseEntity<Tema> post(@RequestBody Tema tema){
+		return ResponseEntity.status(HttpStatus.CREATED)
+				.body(repository.save(tema));
 	}
 	
 	@PutMapping
-	public ResponseEntity<Tema> put(@RequestBody Tema tema) {
+	public ResponseEntity<Tema> put(@RequestBody Tema tema){
 		return ResponseEntity.ok(repository.save(tema));
 	}
 	
 	@DeleteMapping("/{id}")
-	public void delete(@PathVariable long id) {
+	public void delete(@PathVariable Long id) {
 		repository.deleteById(id);
 	}
 }

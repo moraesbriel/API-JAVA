@@ -1,7 +1,9 @@
 package SENAI.Ipiranga.com.blogPessoal.Model;
 
 import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -13,13 +15,13 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name="tema")
 public class Tema {
-	
+
 	@Id
 	@GeneratedValue(strategy=GenerationType.IDENTITY)
 	private long id;
 	private String descricao;
 	
-	@OneToMany(mappedBy="tema", cascade=CascadeType.ALL)
+	@OneToMany(mappedBy = "tema", cascade=CascadeType.ALL)
 	@JsonIgnoreProperties("tema")
 	private List<Postagem> postagem;
 
@@ -46,4 +48,8 @@ public class Tema {
 	public void setPostagem(List<Postagem> postagem) {
 		this.postagem = postagem;
 	}
+
+	
+	
+	
 }

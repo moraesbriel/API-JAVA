@@ -17,44 +17,62 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+
 @Configuration
 @EnableWebSecurity
 public class BasicSecurityConfig {
-	
+
 	@Bean
 	public PasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();
 	}
-	
 	@Bean
-	public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
+	public AuthenticationManager authenticationManager(
+			AuthenticationConfiguration configuration) throws Exception{
 		return configuration.getAuthenticationManager();
 	}
 	
 	@Bean
 	public CorsConfigurationSource corsConfigurationSource() {
 		CorsConfiguration configuration = new CorsConfiguration();
-		configuration.setAllowedOrigins(List.of("http://localHost:4200"));
-		configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-		configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-		source.registerCorsConfiguration("/**", configuration);
+		configuration.setAllowedOrigins(
+				List.of("http://localHost:4200"));
+		configuration.setAllowedMethods(
+				List.of("GET","POST","PUT","DELETE","OPTIONS"));
+		configuration.setAllowedHeaders(
+				List.of("Authorization","Content-Type"));
+		UrlBasedCorsConfigurationSource source = 
+				new UrlBasedCorsConfigurationSource();
+		source.registerCorsConfiguration("/**",configuration);
 		return source;
 	}
-	
 	@Bean
-	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-		http.cors(cors -> {})
+	public SecurityFilterChain filterChain(HttpSecurity http)
+			throws Exception{
+		http
+			.cors(cors->{})
 			.csrf(csrf -> csrf.disable())
-			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+			.sessionManagement(session ->
+					session.sessionCreationPolicy(
+							SessionCreationPolicy.STATELESS))
 			.authorizeHttpRequests(auth -> auth
-			.requestMatchers
-			(HttpMethod.POST, "/usuario/logar", "/usuario/cadastrar").permitAll()
-			.requestMatchers
-			(HttpMethod.GET, "/tema", "/tema/{id}", "/tema/descricao/{descricao}").permitAll()
-			.requestMatchers
-			(HttpMethod.GET, "/postagem", "/postagem/{id}", "/postagem/titulo/{titulo}").permitAll()
-			.anyRequest().authenticated()).httpBasic(basic -> {});
+					.requestMatchers(HttpMethod.POST,
+							"/usuario/logar",
+							"/usuario/cadastrar").permitAll()
+					.requestMatchers(HttpMethod.GET,
+							"/tema",
+							"/tema/{id}",
+							"/tema/descricao/{descricao}"
+					).permitAll()
+					.requestMatchers(
+							HttpMethod.GET,
+							"/postagem",
+							"/postagem/{id}",
+							"/postagem/titulo//{titulo}"
+					).permitAll()
+					.anyRequest().authenticated()
+			)
+			.httpBasic(basic ->{});
 		return http.build();
 	}
 }

@@ -16,44 +16,48 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import SENAI.Ipiranga.com.blogPessoal.Model.UserLogin;
 import SENAI.Ipiranga.com.blogPessoal.Model.Usuario;
+import SENAI.Ipiranga.com.blogPessoal.Model.UsuarioLogin;
 import SENAI.Ipiranga.com.blogPessoal.Repository.UsuarioRepository;
 import SENAI.Ipiranga.com.blogPessoal.Service.UsuarioService;
 
-@RestController // indica que a classe é um Controller
-@CrossOrigin(origins = "*", allowedHeaders = "*") // permite que aplicações em diferentes portas acessem esta classe
-@RequestMapping("/usuario") // identifica qual Controller será direcionado ao FrontEnd
+@RestController
+@CrossOrigin(origins="*", allowedHeaders="*")
+@RequestMapping("/usuario")
 public class UsuarioController {
 	
-	@Autowired // injeção de dependência: permite acessar um objeto de outra classe
+	@Autowired
 	private UsuarioRepository repository;
 	
 	@Autowired
-	private UsuarioService service;
+	private UsuarioService usuarioService;
 	
-	@GetMapping // indica que uma busca será feita no banco de dados
-	public ResponseEntity<List<Usuario>> getAll() {
+	@GetMapping
+	public ResponseEntity<List<Usuario>> getAll(){
 		return ResponseEntity.ok(repository.findAll());
 	}
-	
-	@GetMapping("/{id}") // indica uma busca específica
-	public ResponseEntity<Usuario> getById(@PathVariable long id) {
-		return repository.findById(id).map(resp->ResponseEntity.ok(resp)).orElse(ResponseEntity.notFound().build());
+		
+	@GetMapping("/{id}")
+	public ResponseEntity<Usuario> getById(@PathVariable long id){
+		return repository.findById(id).map(resp->ResponseEntity.ok(resp))
+				.orElse(ResponseEntity.notFound().build());
 	}
-	
+
 	@PostMapping("/cadastrar")
-	public ResponseEntity<Usuario> post(@RequestBody Usuario usuario) {
-		return ResponseEntity.status(HttpStatus.CREATED).body(service.cadastrarUsuario(usuario));
+	public ResponseEntity<Usuario> post(@RequestBody Usuario usuario){
+		return ResponseEntity.status(HttpStatus.CREATED)
+				.body(usuarioService.cadastrarUsuario(usuario));
 	}
 	
 	@PostMapping("/logar")
-	public ResponseEntity<UserLogin> autentication(@RequestBody Optional<UserLogin>user) {
-		return service.Logar(user).map(resp->ResponseEntity.ok(resp)).orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
+	public ResponseEntity<UsuarioLogin> autentication(@RequestBody
+			Optional<UsuarioLogin>user){
+		return usuarioService.logar(user).map(resp->ResponseEntity.ok(resp))
+				.orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
+		
 	}
-	
 	@PutMapping
-	public ResponseEntity<Usuario> put(@RequestBody Usuario usuario) {
+	public ResponseEntity<Usuario> put(@RequestBody Usuario usuario){
 		return ResponseEntity.ok(repository.save(usuario));
 	}
 	
@@ -61,4 +65,5 @@ public class UsuarioController {
 	public void delete(@PathVariable long id) {
 		repository.deleteById(id);
 	}
+	
 }

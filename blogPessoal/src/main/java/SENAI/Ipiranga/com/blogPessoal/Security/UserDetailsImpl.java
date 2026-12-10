@@ -4,14 +4,13 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import SENAI.Ipiranga.com.blogPessoal.Model.Usuario;
 
-public class UserDetailsImpl implements UserDetails {
+public class UserDetailsImpl implements UserDetails{
 
 	private static final long serialVersionUID = 1L;
 	
@@ -22,15 +21,14 @@ public class UserDetailsImpl implements UserDetails {
 	public UserDetailsImpl(Usuario user) {
 		this.userName = user.getUsuario();
 		this.password = user.getSenha();
+		
 		this.authorities = new ArrayList<GrantedAuthority>();
 		
-		if (user.getTipo()!= null && !user.getTipo().isBlank()) {
+		if(user.getTipo()!=null && !user.getTipo().isBlank()) {
 			String role = user.getTipo().trim().toUpperCase();
-			
-			if (!role.startsWith("ROLE_")) {
-				 role = "ROLE_" + role;
+			if(!role.startsWith("ROLE_")) {
+				role = "ROLE_"+role;
 			}
-			
 			this.authorities.add(new SimpleGrantedAuthority(role));
 		}
 	}
@@ -41,12 +39,14 @@ public class UserDetailsImpl implements UserDetails {
 	}
 
 	@Override
-	public @Nullable String getPassword() {
+	public String getPassword() {
+		
 		return password;
 	}
 
 	@Override
 	public String getUsername() {
+		
 		return userName;
 	}
 	
@@ -69,4 +69,5 @@ public class UserDetailsImpl implements UserDetails {
 	public boolean isEnabled() {
 		return true;
 	}
+
 }

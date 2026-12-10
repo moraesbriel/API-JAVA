@@ -1,7 +1,9 @@
 package SENAI.Ipiranga.com.blogPessoal.Model;
 
 import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -10,17 +12,21 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
-@Entity // criando uma tabela
-@Table(name="usuario") // nomeando a tabela
+@Entity
+@Table(name="usuario")
 public class Usuario {
-	
-	@Id // criando a chave primária
-	@GeneratedValue(strategy=GenerationType.IDENTITY) // preenchendo os próximos valores acrescidos com números inteiros depois de 1
+
+	@Id
+	@GeneratedValue(strategy=GenerationType.IDENTITY)
 	private long id;
-	private String nome, usuario, foto, tipo, senha;
+	private String nome;
+	private String usuario;
+	private String foto;
+	private String tipo;
+	private String senha;
 	
-	@OneToMany(mappedBy="usuario", cascade=CascadeType.REMOVE) // indicando cardinalidade 1:N e chave estrangeira "usuario"
-	@JsonIgnoreProperties("usuario") // 
+	@OneToMany(mappedBy="usuario", cascade=CascadeType.REMOVE)
+	@JsonIgnoreProperties("usuario")
 	private List<Postagem> postagem;
 
 	public long getId() {
@@ -78,4 +84,7 @@ public class Usuario {
 	public void setPostagem(List<Postagem> postagem) {
 		this.postagem = postagem;
 	}
+	
+	
+	
 }

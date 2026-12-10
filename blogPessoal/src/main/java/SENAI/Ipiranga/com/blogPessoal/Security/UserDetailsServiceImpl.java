@@ -14,14 +14,19 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 	private UsuarioRepository userRepository;
 	
 	public UserDetailsServiceImpl(UsuarioRepository userRepository) {
-		this.userRepository = userRepository;
+		this.userRepository=userRepository;
 	}
 	
 	@Override
-	public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-		
-		Usuario user = userRepository.findByUsuario(username).orElseThrow(()-> new UsernameNotFoundException("Usuário não encontrado."));
+	public UserDetails loadUserByUsername(String username) 
+			throws UsernameNotFoundException {
+		Usuario user = userRepository.findByUsuario(username)
+				.orElseThrow(()-> new UsernameNotFoundException(
+						"Usuario não encontrado."));
 		
 		return new UserDetailsImpl(user);
 	}
+	
+	
+
 }
