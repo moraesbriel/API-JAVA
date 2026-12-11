@@ -20,12 +20,12 @@ public class UsuarioService {
 	private UsuarioRepository repository;
 	
 	public Usuario cadastrarUsuario(Usuario usuario) {
+		
 		BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 		String senhaEncoder = encoder.encode(usuario.getSenha());
 		usuario.setSenha(senhaEncoder);
 		return repository.save(usuario);
 	}
-	
 
 	public Optional<UsuarioLogin> logar(Optional<UsuarioLogin> user) {
 
@@ -37,25 +37,17 @@ public class UsuarioService {
 		}
 
 		// Procura o usuário no banco de dados
-		Optional<Usuario> usuario =
-            repository.findByUsuario(user.get().getUsuario());
+		Optional<Usuario> usuario = repository.findByUsuario(user.get().getUsuario());
 
 		// Verifica se o usuário existe
 		if (usuario.isPresent()) {
 
 			// Compara a senha digitada com a senha criptografada
-			if (encoder.matches(
-                user.get().getSenha(),
-                usuario.get().getSenha())) {
+			if (encoder.matches(user.get().getSenha(), usuario.get().getSenha())) {
 
 				// Gera o token de autenticação
-				String auth = user.get().getUsuario()
-						+ ":" + user.get().getSenha();
-
-				String encodedAuth = Base64.getEncoder()
-					.encodeToString(
-                    auth.getBytes(StandardCharsets.UTF_8));
-
+				String auth = user.get().getUsuario() + ":" + user.get().getSenha();
+				String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8));
 				String authHeader = "Basic " + encodedAuth;
 
 				// Preenche os dados do usuário
@@ -64,7 +56,6 @@ public class UsuarioService {
 				user.get().setNome(usuario.get().getNome());
 				user.get().setFoto(usuario.get().getFoto());
 				user.get().setTipo(usuario.get().getTipo());
-
 				return user;
 			}
 		}
@@ -72,5 +63,4 @@ public class UsuarioService {
 		// Usuário inexistente ou senha incorreta
 		return Optional.empty();
 	}
-
 }
