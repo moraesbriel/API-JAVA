@@ -42,14 +42,14 @@ public class CompradorController {
 		return repository.findById(cpf).map(resp->ResponseEntity.ok(resp)).orElse(ResponseEntity.notFound().build());
 	}
 	
-	@PostMapping("/cadastar")
+	@PostMapping("/cadastrar")
 	public ResponseEntity<Comprador> post(@RequestBody Comprador comprador) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(service.cadastrarComprador(comprador));
 	}
 	
 	@PostMapping("/logar")
 	public ResponseEntity<UserLogin> autentication(@RequestBody Optional<UserLogin>user) {
-		return service.Logar(user).map(resp->ResponseEntity.ok(resp)).orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
+		return service.logar(user).map(resp->ResponseEntity.ok(resp)).orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
 	}
 	
 	@PutMapping

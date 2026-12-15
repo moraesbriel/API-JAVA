@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -13,59 +14,50 @@ import SENAI.Ipiranga.com.GMstore.Repository.CompradorRepository;
 
 @Service
 public class CompradorService {
-	
+
+	@Autowired
 	private CompradorRepository repository;
-	private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 	
-	public CompradorService(CompradorRepository repository) {
-		this.repository = repository;
+	public Comprador cadastrarComprador(Comprador usuario) {
+		
+		BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+		String senhaEncoder = encoder.encode(usuario.getSenha());
+		usuario.setSenha(senhaEncoder);
+		return repository.save(usuario);
 	}
-	
-	public Comprador cadastrarComprador(Comprador comprador) {
-		
-		if (comprador == null) {
-			throw new IllegalArgumentException("Os dados não foram informados.");
-		}
-		
-		if (comprador.getSenha() == null || comprador.getSenha().isBlank()) {
-			throw new IllegalArgumentException("A senha deve ser informada.");
-		}
-		
-		String senhaEncoder = encoder.encode(comprador.getSenha());
-		comprador.setSenha(senhaEncoder);
-		return repository.save(comprador);
-	}
-	
-	public Optional<UserLogin> Logar(Optional<UserLogin> user) {
-		
-		if (user == null || user.isEmpty()) {
+
+	public Optional<UserLogin> logar(Optional<UserLogin> user) {
+
+		BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+
+		// Verifica se os dados recebidos estão vazios
+		if (user.isEmpty()) {
 			return Optional.empty();
 		}
-		
-		UserLogin userLogin = user.get();
-		if (userLogin.getUsuarios() == null ||
-			userLogin.getUsuarios().isBlank() ||
-			userLogin.getSenha() == null ||
-			userLogin.getSenha().isBlank()) {
-			return Optional.empty();
+
+		// Procura o usuário no banco de dados
+		Optional<Comprador> comprador = repository.findByEmail(user.get().getUsuarios());
+
+		// Verifica se o usuário existe
+		if (comprador.isPresent()) {
+
+			// Compara a senha digitada com a senha criptografada
+			if (encoder.matches(user.get().getSenha(), comprador.get().getSenha())) {
+
+				// Gera o token de autenticação
+				String auth = user.get().getUsuarios() + ":" + user.get().getSenha();
+				String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8));
+				String authHeader = "Basic " + encodedAuth;
+
+				// Preenche os dados do usuário
+				user.get().setToken(authHeader);
+				user.get().setId(comprador.get().getCpf());
+				user.get().setNome(comprador.get().getNome());
+				return user;
+			}
 		}
-		
-		Optional<Comprador> compradorEncontrado = repository.findByEmail(userLogin.getUsuarios());
-		if (compradorEncontrado.isEmpty()) {
-			return Optional.empty();
-		}
-		
-		Comprador compradorBanco = compradorEncontrado.get();
-		if (!encoder.matches(userLogin.getSenha(), compradorBanco.getSenha())) {
-			return Optional.empty();
-		}
-		
-		String auth = userLogin.getUsuarios() + ":" + userLogin.getSenha();
-		String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8));
-		String authHeader = "Basic " + encodedAuth;
-		userLogin.setToken(authHeader);
-		userLogin.setId(compradorBanco.getCpf());
-		userLogin.setNome(compradorBanco.getNome());
-		return Optional.of(userLogin);
+
+		// Usuário inexistente ou senha incorreta
+		return Optional.empty();
 	}
 }

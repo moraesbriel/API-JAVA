@@ -12,7 +12,6 @@ import SENAI.Ipiranga.com.blogPessoal.Model.Usuario;
 import SENAI.Ipiranga.com.blogPessoal.Model.UsuarioLogin;
 import SENAI.Ipiranga.com.blogPessoal.Repository.UsuarioRepository;
 
-
 @Service
 public class UsuarioService {
 
